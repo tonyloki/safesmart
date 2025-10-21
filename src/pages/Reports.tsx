@@ -49,7 +49,37 @@ export default function Reports() {
   ];
 
   const handleExport = (format: string) => {
-    alert(`Report would be exported as ${format}`);
+    // Prepare a combined report payload containing the current datasets and metadata
+    const report = {
+      metadata: {
+        exportedAt: new Date().toISOString(),
+        timeRange
+      },
+      temperatureData,
+      gasLevelsData,
+      incidentData,
+      trendData
+    };
+
+    // Serialize to JSON and trigger a download in the browser
+    try {
+      const json = JSON.stringify(report, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      // Use a descriptive filename; keep extension as .json
+      const safeTs = new Date().toISOString().slice(0,19).replace(/[:T]/g, '-');
+      a.download = `safesmart-report-${safeTs}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      // fallback to alert only (preserve previous behavior if download fails)
+      // eslint-disable-next-line no-alert
+      alert(`Report export failed: ${e}`);
+    }
   };
 
   return (
